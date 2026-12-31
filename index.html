@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Elm mentors</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Find and book an Elm mentor for Saturday.">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: the roadmap's system. White page, Brown Black for display, Source Sans for text, hairlines not boxes,
+   red only for the one action. One column of mentors, a sheet to book. Mobile first. */
+@font-face{font-family:"Brown";src:url(brown-black.otf) format("opentype");font-weight:900;font-display:swap}
+:root{
+  --bg:#fff;--soft:#FBF6E1;--ink:#2A2320;--muted:#6B625C;--faint:#A69D94;--hair:#ECE6D6;
+  --red:#D43840;--green:#3F5E4A;
+  --display:"Brown","Source Sans 3",system-ui,sans-serif;--body:"Source Sans 3",system-ui,-apple-system,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#171311;--soft:#241E1A;--ink:#FBF6E1;--muted:#B5AA9C;--faint:#7A7067;--hair:#352D27;--red:#EE5C63;--green:#8FB59C}}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+#dT:focus{outline:none}
+h1,h2,h3{font-family:var(--display);font-weight:900;letter-spacing:-.02em;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+
+/* Hero */
+.hero{padding:56px 0 8px;text-align:center}
+.hero img{height:34px;width:auto}
+.hero h1{font-size:clamp(40px,11vw,72px);line-height:1;margin:20px 0 0}
+.lede{color:var(--muted);font-size:clamp(17px,2.2vw,20px);max-width:30ch;margin:0 auto}
+.when{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px 8px;margin-top:22px;font-size:15px;color:var(--muted);border:1px solid var(--hair);border-radius:999px;padding:8px 16px}
+.when b{color:var(--ink);font-weight:600}
+.when i{width:7px;height:7px;border-radius:50%;background:var(--green);align-self:center}
+
+/* Search: the one bold thing */
+.find{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);padding:14px 0 12px;margin-top:28px}
+.sbox{position:relative}
+.sbox svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
+#q{width:100%;height:56px;border:0;border-radius:18px;background:var(--soft);padding:0 48px 0 50px;font-size:18px;outline:none;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:var(--faint)}
+#q:focus{box-shadow:0 0 0 2px var(--ink)}
+#q::-webkit-search-cancel-button{display:none}
+#clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--muted);border-radius:12px;font-size:22px;line-height:1}
+.seg{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--soft);margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;border:0;background:none;border-radius:999px;padding:8px 14px;min-height:36px;font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(42,35,32,.14)}
+.tries{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:15px;color:var(--muted)}
+.tries button{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px;min-height:24px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px;color:var(--muted)}
+.tog{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:36px}
+.tog input{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:999px;background:var(--hair);position:relative;margin:0;transition:background .2s var(--ease);cursor:pointer}
+.tog input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s var(--ease)}
+.tog input:checked{background:var(--green)}
+.tog input:checked::after{transform:translateX(16px)}
+
+/* Tabs */
+.tabs{display:flex;justify-content:center;gap:28px;margin-top:36px;border-bottom:1px solid var(--hair)}
+.tabs button{border:0;background:none;padding:10px 2px 12px;min-height:44px;font-size:17px;font-weight:600;color:var(--muted);box-shadow:inset 0 -2px 0 transparent}
+.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.find{margin-top:0!important}
+/* Calendar */
+/* Calendar: a day view. Time down the left, one column per mentor, free hours as open blocks. */
+.calhd{display:flex;align-items:center;justify-content:center;gap:16px;margin:22px 0 14px}
+.calhd button{width:44px;height:44px;border-radius:50%;border:1px solid var(--hair);background:none;display:grid;place-items:center;color:var(--ink)}
+.calhd button:disabled{color:var(--faint);cursor:default;opacity:.5}
+.dday{display:flex;flex-direction:column;align-items:center;min-width:120px}
+.dday small{font-size:13px;font-weight:700;color:var(--red);letter-spacing:.02em}
+.dday b{font-family:var(--display);font-size:40px;line-height:1}
+.dday span{font-size:14px;color:var(--muted)}
+.calbox{border:1px solid var(--hair);border-radius:20px;overflow:auto;max-height:72vh;position:relative}
+.cgrid{display:grid;min-width:100%;position:relative}
+.cg-h{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--hair);padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600;text-align:center;line-height:1.2}
+.cg-h .ph{float:none;margin:0;width:32px;height:32px;font-size:12px}
+.cg-corner{position:sticky;left:0;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--hair);border-right:1px solid var(--hair)}
+.cg-t{position:sticky;left:0;z-index:2;background:var(--bg);border-right:1px solid var(--hair);font-size:12px;color:var(--muted);text-align:right;padding:0 8px;transform:translateY(-8px)}
+.cg-c{border-bottom:1px solid var(--hair);border-left:1px solid color-mix(in srgb,var(--hair) 60%,transparent);position:relative;padding:3px}
+.ev{position:absolute;inset:3px;border-radius:10px;border:0;text-align:left;padding:7px 9px;font-size:13px;line-height:1.25;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;overflow:hidden}
+.ev.free{background:color-mix(in srgb,var(--green) 10%,var(--bg));box-shadow:inset 3px 0 0 var(--green);color:var(--ink)}
+.ev.free:hover{background:color-mix(in srgb,var(--green) 18%,var(--bg))}
+.ev.free b{font-weight:700;color:var(--green)}
+.ev.booked{background:var(--soft);box-shadow:inset 3px 0 0 var(--faint);color:var(--muted);cursor:default}
+.ev span{color:var(--muted)}
+.calempty{position:absolute;left:56px;right:0;top:44%;text-align:center;color:var(--muted);font-size:15px;pointer-events:none}
+.calnote{color:var(--muted);font-size:14px;margin:12px 0 0;text-align:center}
+.mine{border:1px solid var(--hair);border-radius:20px;padding:14px 18px;margin-bottom:14px}
+.mine h3{font-family:var(--body);font-size:14px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.mine ul{list-style:none;margin:0;padding:0}
+.mine li{display:flex;gap:14px;align-items:center;padding:8px 0}
+.mine li+li{border-top:1px solid var(--hair)}
+.md{width:44px;height:48px;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;flex:none}
+.md small{font-size:11px;font-weight:700;color:var(--red);text-transform:uppercase}
+.md b{font-family:var(--display);font-size:20px}
+.mine li span span{color:var(--muted);font-size:14px}
+.done{text-align:center;padding:48px 8px}
+.done .ok{width:64px;height:64px;border-radius:50%;background:color-mix(in srgb,var(--green) 14%,var(--bg));color:var(--green);display:grid;place-items:center;margin:0 auto 16px}
+.done h3{font-size:26px;margin-bottom:6px}
+.done p{color:var(--muted);margin:0}
+
+/* List: one framed index. Narrow stacks each row; medium and up becomes a table. */
+.frame{border:1px solid var(--hair);border-radius:20px;overflow:hidden;margin-top:10px}
+.thead{display:none}
+.list{margin:0;padding:0;list-style:none}
+.row+.row{border-top:1px solid var(--hair)}
+.rb{position:relative;display:block;width:100%;text-align:left;border:0;background:none;padding:18px 48px 18px 18px}
+.rb:hover{background:color-mix(in srgb,var(--soft) 55%,var(--bg))}
+.rb:hover .nm{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.c1{display:flex;flex-direction:column}
+.ph{float:left;width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--muted);display:grid;place-items:center;font-weight:700;font-size:15px;overflow:hidden;margin:2px 14px 0 0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.rb .c1,.rb .bf,.rb .av{margin-left:58px}
+.nm{font-family:var(--display);font-size:21px;letter-spacing:-.015em;line-height:1.15}
+.rl{font-size:15px;color:var(--muted);line-height:1.35;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bf{font-size:15px;line-height:1.4;margin-top:6px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.tm{display:flex;flex-wrap:wrap;margin:8px 0 0 58px;gap:4px 0}
+.side{position:absolute;right:18px;top:50%;transform:translateY(-50%);color:var(--faint);display:flex}
+.av{display:inline-flex;align-items:center;margin:8px 0 0 58px!important;font-size:13px;font-weight:600;color:var(--green);margin-top:8px}
+.av.no{display:none}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--hair);font-size:14px;color:var(--muted)}
+.pb{display:flex;gap:6px}
+.pb button{border:1px solid var(--hair);background:none;border-radius:10px;padding:6px 12px;min-height:36px;font-size:14px;color:var(--muted)}
+.pb button:disabled{cursor:default;opacity:.7}
+.slabel{display:none}
+.lead{font-size:13px;font-weight:600;color:var(--red);margin-bottom:2px}
+.empty{padding:56px 0;text-align:center;color:var(--muted)}
+.empty b{display:block;font-family:var(--display);font-size:24px;color:var(--ink);margin-bottom:6px}
+.empty button{margin-top:14px;border:1px solid var(--hair);background:none;border-radius:999px;padding:10px 18px;font-weight:600;min-height:44px}
+
+/* How it works */
+section.how{padding:88px 0 0}
+.how h2{font-size:clamp(28px,6vw,40px);text-align:center;line-height:1.08;margin-bottom:24px}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tiles li{border:1px solid var(--hair);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.ti{width:40px;height:40px;border-radius:12px;background:var(--soft);color:var(--red);display:grid;place-items:center;margin-bottom:8px}
+.ti svg{width:20px;height:20px}
+.tiles b{font-weight:700}
+.tiles span:last-child{font-size:14px;color:var(--muted)}
+.rules{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.rules li{display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:var(--soft);padding:8px 14px;font-size:14px;font-weight:600}
+.ri{display:flex;color:var(--muted)}
+.tg{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--c);margin-right:10px;white-space:nowrap}
+.seg button svg{width:15px;height:15px;color:var(--c);margin-right:6px;vertical-align:-2px}
+.wi{display:flex;color:var(--faint)}
+.sep{width:1px;height:14px;background:var(--hair);align-self:center}
+.av svg{width:14px;height:14px;margin-right:5px;vertical-align:-2px}
+.how>p{text-align:center;color:var(--muted);margin:10px auto 28px;max-width:34ch}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:12px;padding:16px 0;border-top:1px solid var(--hair)}
+.steps li::before{content:counter(s);font-family:var(--display);font-size:22px;color:var(--red);line-height:1.2}
+.steps b{display:block;font-weight:600}
+.steps span{color:var(--muted);font-size:16px}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--hair);border:1px solid var(--hair);border-radius:20px;overflow:hidden;margin-top:28px}
+.rules div{background:var(--bg);padding:16px 18px}
+.rules dt{font-size:14px;color:var(--muted)}
+.rules dd{margin:2px 0 0;font-weight:600;font-size:16px}
+footer{padding:72px 0 calc(48px + env(safe-area-inset-bottom));text-align:center;font-size:14px;color:var(--faint)}
+
+/* Sheet */
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:100%;max-height:100%;height:100%;margin:0;inset:0}
+dialog::backdrop{background:rgba(23,19,17,.4)}
+dialog[open]{animation:up .3s var(--ease)}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.sh{display:flex;flex-direction:column;height:100%}
+.top{display:flex;align-items:flex-start;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--hair)}
+.top .ph{float:none;margin:2px 0 0;flex:none}
+.top h2{font-size:26px;line-height:1.1}
+.top p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.x{margin-left:auto;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);font-size:22px;line-height:1;margin-top:-4px}
+.body{flex:1;overflow:auto;padding:4px 20px 24px;-webkit-overflow-scrolling:touch}
+.grp{padding:22px 0 4px}
+.grp>h3{font-family:var(--body);font-weight:700;font-size:13px;letter-spacing:.02em;color:var(--muted);margin-bottom:10px}
+.who{font-size:16px;line-height:1.45}
+.who em{font-style:normal;color:var(--muted)}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{border:1px solid var(--hair);background:none;border-radius:14px;padding:10px 16px;min-height:48px;font-weight:600;font-size:16px}
+.slot[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.slot:disabled{color:var(--faint);text-decoration:line-through;cursor:not-allowed}
+.hint{font-size:14px;color:var(--muted);margin-top:8px}
+.fld{display:block;margin-bottom:14px}
+.fld>span{display:block;font-weight:600;font-size:16px;margin-bottom:6px}
+.fld>span small{font-weight:400;color:var(--muted);font-size:14px;margin-inline-start:6px}
+.in{width:100%;border:1px solid var(--hair);background:var(--bg);border-radius:14px;padding:13px 14px;font-size:17px;outline:none;-webkit-appearance:none;appearance:none}
+.in:focus{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+textarea.in{min-height:92px;resize:vertical;line-height:1.45}
+select.in{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:38px}
+.err{color:var(--red);font-size:14px;margin-top:6px}
+.in[aria-invalid="true"]{border-color:var(--red)}
+.ppl{border:1px solid var(--hair);border-radius:16px;overflow:hidden}
+.ppl input[type=search]{width:100%;border:0;border-bottom:1px solid var(--hair);padding:13px 14px;font-size:16px;outline:none;background:var(--bg)}
+.plist{max-height:280px;overflow:auto}
+.pg{font-size:13px;font-weight:700;color:var(--muted);padding:12px 14px 4px}
+.p{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;cursor:pointer;font-size:16px}
+.p input{width:22px;height:22px;accent-color:var(--ink);flex:none;margin:0}
+.p small{margin-left:auto;color:var(--muted);font-size:14px;text-align:right}
+.pcount{display:flex;justify-content:space-between;align-items:center}
+.pcount button{border:0;background:none;color:var(--muted);text-decoration:underline;min-height:36px;font-size:14px}
+.foot{padding:14px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--hair);background:var(--bg)}
+.go{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--red);color:#fff;font-weight:700;font-size:17px}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.foot p{margin:8px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+
+@media (min-width:768px){
+  .wrap{max-width:1120px;padding:0 32px}
+  .hero,.tabs,.how{max-width:720px;margin-left:auto;margin-right:auto}
+  .find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:end}
+  .slabel{display:block;grid-column:1/-1;font-size:14px;font-weight:600;color:var(--muted)}
+  .seg{margin-top:0;height:56px;align-items:center;padding:6px}
+  .seg button{min-height:44px}
+  .ph{float:none;margin:0}
+  .rb .c1,.rb .bf,.rb .av{margin-left:0}
+  .thead,.rb{display:grid;grid-template-columns:44px minmax(200px,1.1fr) minmax(0,1.6fr) 170px 130px 20px;gap:24px;align-items:center}
+  .thead{padding:12px 24px;font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--hair);background:color-mix(in srgb,var(--soft) 45%,var(--bg))}
+  .rb{padding:20px 24px}
+  .nm{font-size:19px}
+  .bf,.av{margin-top:0}
+  .tm{margin:0;flex-direction:column;align-items:flex-start;gap:6px}
+  .av{margin:0!important;font-size:14px}
+  .av.no{display:inline-flex;color:var(--faint);font-weight:400}
+  .bf{-webkit-line-clamp:2}
+  .side{position:static;transform:none}
+  .pager{padding:14px 24px}
+  .tiles{grid-template-columns:repeat(4,1fr)}
+
+  .hero{padding-top:88px}
+
+  dialog{width:600px;max-width:calc(100vw - 48px);height:auto;max-height:min(860px,calc(100vh - 48px));margin:auto;border-radius:24px;box-shadow:0 30px 80px rgba(23,19,17,.25)}
+  .sh{max-height:min(860px,calc(100vh - 48px))}
+  .top{padding:24px 28px 16px}.body{padding:4px 28px 28px}.foot{padding:16px 28px 20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <img src="logo.png" alt="علم Elm" width="100" height="34">
+    <h1>Find your mentor</h1>
+    <div class="when"><span class="wi"></span><b id="satLabel"></b><span class="sep" aria-hidden="true"></span><span class="wi"></span><span id="deadline"></span></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="View">
+    <button type="button" role="tab" id="tMentors" aria-selected="true" aria-controls="vMentors">Mentors</button>
+    <button type="button" role="tab" id="tCal" aria-selected="false" aria-controls="vCal">Saturday</button>
+  </nav>
+  <div class="find" id="findBar">
+    <label class="slabel" for="q">Search mentors</label>
+    <div class="sbox">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Logo, app, pitch, a name…" autocomplete="off" enterkeyhint="search" aria-label="Search mentors by need, skill or name">
+      <button id="clr" type="button" aria-label="Clear search" hidden>×</button>
+    </div>
+    <div class="seg" id="chips" role="group" aria-label="Filter by team"></div>
+  </div>
+
+  <div id="vMentors">
+        <div class="meta"><span id="count" aria-live="polite"></span></div>
+    <div class="frame">
+      <div class="thead" aria-hidden="true"><span></span><span>Mentor</span><span>Best for</span><span>Teams</span><span>Saturday</span><span></span></div>
+      <ul class="list" id="list"></ul>
+      <div class="pager"><span id="shown"></span><span class="pb"><button type="button" disabled>Previous</button><button type="button" disabled>Next</button></span></div>
+    </div>
+  </div>
+  <div id="vCal" hidden>
+    <div class="calhd">
+      <button type="button" id="cPrev" aria-label="Previous Saturday"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2 2 8l6 6"/></svg></button>
+      <div class="dday" aria-live="polite"><small>SAT</small><b id="cDay"></b><span id="cMon"></span></div>
+      <button type="button" id="cNext" aria-label="Next Saturday"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 6 6-6 6"/></svg></button>
+    </div>
+    <div class="mine" id="mine" hidden><h3>Your team's sessions</h3><ul id="mineList"></ul></div>
+    <div class="calbox"><div class="cgrid" id="cal" role="grid" aria-label="Saturday mentor times"></div></div>
+    <p class="calnote" id="calNote"></p>
+  </div>
+
+  <section class="how" aria-labelledby="howh">
+    <h2 id="howh">How it works</h2>
+    <ol class="tiles">
+      <li><span class="ti" id="ic1"></span><b>Find</b><span>Search or pick a team</span></li>
+      <li><span class="ti" id="ic2"></span><b>Pick an hour</b><span>Saturday slots</span></li>
+      <li><span class="ti" id="ic3"></span><b>Add details</b><span>Topic, agenda, who joins</span></li>
+      <li><span class="ti" id="ic4"></span><b>Send</b><span>Save the Calendar invite</span></li>
+    </ol>
+    <ul class="rules">
+      <li><span class="ri" id="ir1"></span>Saturdays</li>
+      <li><span class="ri" id="ir2"></span>Book by Wed</li>
+      <li><span class="ri" id="ir3"></span>Up to 1 hour</li>
+      <li><span class="ri" id="ir4"></span>Sufra email only</li>
+    </ul>
+  </section>
+  <footer>Elm mentors. Times change, so check the invite before Saturday.</footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dT">
+  <form class="sh" id="frm" method="dialog" novalidate>
+    <div class="top">
+      <span class="ph" id="dPh" aria-hidden="true"></span>
+      <div><h2 id="dT" tabindex="-1"></h2><p id="dS"></p></div>
+      <button type="button" class="x" id="dX" aria-label="Close">×</button>
+    </div>
+    <div class="body">
+      <div class="grp"><p class="who" id="dWho"></p></div>
+      <div class="grp"><h3>Time</h3><div class="slots" id="slots"></div><p class="hint" id="slotHint"></p></div>
+      <div class="grp"><h3>Your team</h3>
+        <label class="fld"><span>Team Sufra email <small>not a personal one</small></span>
+          <input class="in" id="fAcct" type="email" inputmode="email" autocomplete="email" placeholder="Your team's Sufra email" required aria-describedby="eAcct"><div class="err" id="eAcct" hidden></div></label>
+        <label class="fld"><span>Team</span><select class="in" id="fTeam" required><option value="">Choose your team</option></select><div class="err" id="eTeam" hidden>Choose your team.</div></label>
+      </div>
+      <div class="grp"><h3>The session</h3>
+        <label class="fld"><span>Topic <small>a few words</small></span><input class="in" id="fTopic" required placeholder="Launch campaign plan"><div class="err" id="eTopic" hidden>Add a topic.</div></label>
+        <label class="fld"><span>What you need help with</span><textarea class="in" id="fNeed" placeholder="And what you've already tried"></textarea></label>
+        <label class="fld"><span>Agenda <small>one point per line</small></span><textarea class="in" id="fAgenda" placeholder="1. "></textarea></label>
+        <label class="fld"><span>Links <small>optional</small></span><input class="in" id="fLinks" inputmode="url" placeholder="Figma, doc or deck"></label>
+      </div>
+      <div class="grp"><div class="pcount"><h3 id="pCount">Who's joining</h3><button type="button" id="pClear" hidden>Clear</button></div>
+        <div class="ppl"><input type="search" id="pSearch" placeholder="Search a name or role" autocomplete="off" aria-label="Search team members">
+          <div class="plist" id="plist" role="group" aria-label="Team members"></div></div>
+        <p class="hint">Everyone you tick gets the invite too.</p>
+      </div>
+    </div>
+    <div class="body" id="doneBox" hidden></div>
+    <div class="foot"><button class="go" id="go" type="submit">Open in Google Calendar</button><p id="goNote">Opens a filled invite. Press Save there to send it.</p></div>
+  </form>
+</dialog>
+
+<script>
+{
+let M=[
+["Yanal Tayyem","ينال تيم","Head of Design at Elm","Product Design Lead @ Eon Dental","7+ years","UX/UI feedback, product design, user research and gamification ideas",["Design","Product"],true,"12pm - 2pm"],
+["Rakan Munjed","راكان منجد","","Content Creator, Social Media Marketing (Travel)","400K+ followers","Growing an Instagram or TikTok page, content ideas, short videos that feel natural",["Marketing"],true,""],
+["Abdullah Elryalat","عبدالله الريالات","Founder of Elm","Sr. UX Researcher, Product Manager, Educator","8+ years","User research, turning a real problem into a product, scoping an MVP",["Research","Product"],true,""],
+["Sawsan Istaitiea","سوسن استيتية","","UX/CX Leader, Design Systems","20+ years","UX and customer experience strategy, design systems, linking user needs to business goals",["Design","Product","Business & Operations"],true,""],
+["Lubna Hashem","لبنى هاشم","","Digital Marketing Strategist, Content Creator","7+ years","Digital marketing strategy, ad campaigns, content plans",["Marketing"],true,""],
+["Akram Humaidi","أكرم حميدي","","Product Manager @ Keyper, ex-Arab Bank","4+ years","Product management: MVPs, market research, user testing",["Product"],false,""],
+["Ala'aldeen Shaker","علاء الدين شاكر","","Founder & CEO @ Global Sports Community","4+ years","Business model, business development, partnerships, building a community",["Business & Operations"],true,""],
+["Luma Khalifah","لمى خليفة","","Founder @ Lumarketing, Marketing Trainer","5+ years","Brand building, social media strategy, marketing campaigns",["Marketing"],true,""],
+["Belal Al-Shawwa","بلال الشوّا","","Lead Researcher, Digital Product Research & Design","10+ years","Planning research, running interviews, making sense of the findings",["Research"],true,""],
+["Hesham Emad","هشام عماد","","Social Media Marketing & AI Strategist","10+ years","Social media marketing with AI tools, personal branding, marketing for small businesses",["Marketing"],false,""],
+["Hamza Alali","حمزة العلي","","Software Engineer @ Atypon (Wiley), ex-Almosafer","","Backend architecture, APIs, systems that scale, code reviews",["Engineering"],true,""],
+["Rami Khoury","رامي خوري","","Creative Director, Co-Founder @ Pixilated","15+ years","3D, animation and motion graphics, honest portfolio feedback",["Design","Marketing"],false,""],
+["Reem Aldahhan","ريم الدهان","","Founder, Websites & AI Agents","5+ years","Building websites, AI agents, freelancing and finding clients online",["Engineering","Design"],false,""],
+["Lana Mahameed","لانا محاميد","","Sr Business Analyst, Product Owner","14+ years","Business analysis, requirements and user stories, product ownership",["Product"],false,""],
+["Mohammad Habash","محمد حبش","","AI Engineer, Technical Leader","4+ years","AI and LLM features, agentic AI, connecting AI to real business work",["Engineering"],false,""],
+["Yousef Sawalha","يوسف صوالحة","","Co-Founder & CPTO @ SPICE, ex-Foodics","19 years","Product and tech strategy: validate fast, build small, ship",["Product","Engineering"],true,""],
+["Omar Sleeq","عمر سليق","","Brand Growth Strategist, Jordan & GCC","8+ years","Brand growth strategy, positioning, marketing direction",["Marketing"],false,""],
+["Abdallah Khraisat","عبدالله خريسات","","Founder @ UPLY AI and AI Automation Academy","","AI automation and AI agents, automating repetitive work, dashboards",["Engineering","Business & Operations"],false,""],
+["Mothafar Alattiyat","مظفر العطيات","","Branding Strategist, Art Director, Founder @ NaasReal","10+ years","Branding and visual identity, art direction",["Design","Marketing"],true,""],
+["Abdalrahman Al-Haymouni","عبدالرحمن الهيموني","","Founder & CEO @ Mujib","7 years","Building AI software products, hardware and embedded, founding a tech startup",["Engineering","Business & Operations"],true,""],
+["Ahmed Baidas","أحمد بيدس","","Founder & CEO @ Pixilated, Founder @ MeetPixils","10+ years","Branding, UX/UI, growing as a designer",["Design"],true,""],
+["Zeid Husban","زيد حسبان","","Co-Founder & CEO @ SPICE, two exits","10+ years","Starting and scaling a company, pitching, lessons from two exits",["Business & Operations"],true,""],
+["Aseel Sharsheer","أسيل شرشير","","Independent Filmmaker, Documentary Director","5+ years","Filmmaking, documentary storytelling, camera and sound",["Marketing"],false,""],
+["Wadi Hawi","وديع حاوي","","Co-Founder & COO @ SPICE, ex-Foodics","15+ years","Running operations, customer operations, scaling across markets, food tech",["Business & Operations"],true,""],
+["Aseel Al-najjar","أسيل النجار","","Multidisciplinary Designer (UX/UI, Graphic)","5+ years","UI design and design systems, turning user needs into clear screens, moving from graphic to product design",["Design"],false,""]
+].map(a=>({name:a[0],ar:a[1],lead:a[2],role:a[3],exp:a[4],best:a[5],teams:a[6],bookable:a[7],slot:a[8]}));
+
+
+const norm=s=>s.toLowerCase().normalize("NFKD").replace(/[\u064B-\u065F]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");
+
+const SYN={
+ logo:"branding visual identity",brand:"branding visual identity",identity:"branding",design:"design ux ui",ui:"ui design ux",ux:"ux user research design",figma:"ui ux design",
+ app:"mobile frontend react product",mobile:"mobile react native frontend",web:"websites frontend react",website:"websites",frontend:"frontend react",react:"react frontend",
+ backend:"backend apis systems",api:"apis backend",database:"backend systems",server:"backend systems",code:"code reviews engineering",
+ ai:"ai llm agents automation",gpt:"ai llm",chatbot:"ai agents llm",automate:"automation automating",automation:"automation",
+ marketing:"marketing campaigns social",ads:"ad campaigns marketing",ad:"ad campaigns",social:"social media instagram tiktok",instagram:"instagram social media content",tiktok:"tiktok social media content",content:"content plans videos",
+ video:"videos filmmaking motion animation",reels:"short videos instagram",film:"filmmaking documentary",animation:"animation motion 3d",motion:"motion animation",
+ research:"research interviews findings user",interview:"interviews research",survey:"research",users:"user research testing",testing:"user testing",
+ product:"product mvp strategy",mvp:"mvp product scoping",roadmap:"product strategy",requirements:"requirements user stories business analysis",stories:"user stories",
+ business:"business model development partnerships",pitch:"pitching investors",pitching:"pitching",investor:"pitching scaling company exits",funding:"pitching scaling",startup:"starting scaling company startup founding",
+ operations:"operations customer food",ops:"operations",delivery:"operations food tech scaling",kitchen:"operations food tech",support:"customer operations experience",customer:"customer experience operations",
+ portfolio:"portfolio feedback designer",freelance:"freelancing clients",career:"growing designer portfolio",
+ "تصميم":"design ux ui branding","شعار":"branding visual identity","هوية":"branding visual identity","تسويق":"marketing campaigns social","سوشال":"social media","محتوى":"content",
+ "فيديو":"videos filmmaking motion","برمجة":"engineering backend frontend","تطبيق":"mobile react product","موقع":"websites","ذكاء":"ai llm","بحث":"research interviews",
+ "منتج":"product mvp","عمليات":"operations","توصيل":"operations food","مطبخ":"operations food","تمويل":"pitching investors","مشروع":"startup business model"
+};
+const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+function score(m,words){
+  if(!words.length)return 1;
+  const f={best:norm(m.best),role:norm(m.role+" "+m.lead),teams:norm(m.teams.join(" ")),name:norm(m.name+" "+m.ar)};
+  const toks=Object.values(f).join(" ").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  let total=0,hit=0;
+  for(const w of words){
+    let s=0;
+    if(f.name.includes(w))s=Math.max(s,10);
+    if(f.best.includes(w))s=Math.max(s,8);
+    if(f.teams.includes(w))s=Math.max(s,6);
+    if(f.role.includes(w))s=Math.max(s,5);
+    const ex=(SYN[w]||"").split(" ").filter(Boolean);
+    for(const e of ex){if(f.best.includes(e))s=Math.max(s,6);else if(f.teams.includes(e)||f.role.includes(e))s=Math.max(s,4)}
+    if(!s&&w.length>=4&&toks.some(t=>t.length>=4&&(lev(w,t)<=1||t.startsWith(w.slice(0,5)))))s=3;
+    if(s){hit++;total+=s}
+  }
+  return hit>=Math.ceil(words.length/2)?total+hit*20:0;
+}
+
+let P=[
+["Mohammad Amishat","CEO","Leads"],["Omar Natour","Product Lead","Leads"],["Rahma","Engineering Lead","Leads"],["Farah Al-Masri","Marketing Lead","Leads"],["Jasmin Fawair","Design Lead","Leads"],
+["Bisan","Product Manager","Product"],["Joud Al-Assaf","Data Analyst","Product"],
+["Fatima","User Research","Research"],
+["Ghaith","Mobile","Engineering"],["Lujain","Mobile","Engineering"],["Dhafer","Backend","Engineering"],["Saad","Frontend","Engineering"],["Afnan","QA","Engineering"],["Hamza Saleh","Mobile","Engineering"],
+["Aya","UI/UX","Design"],["Yasmeen","UI/UX","Design"],["Raghad","Graphic","Design"],["Abdullah Yasser","Brand & Packaging","Design"],["Sara","Motion & Animation","Design"],
+["Mohammad Hadi","Social Media","Marketing"],["Suhair","Video Production","Marketing"],["Nada","Content & Photography","Marketing"],
+["Mohammad Al-Qudah","Business Development","Business & Operations"],["Muhannad","PR & Communications","Business & Operations"],["Bilal Al-Rabaia","Payments & Finance","Business & Operations"],["Joud Hamad","Project Coordinator","Business & Operations"],["Dana","Kitchen Partnerships","Business & Operations"],["Mahmoud Othman","Operations & Logistics","Business & Operations"]
+].map((a,i)=>({id:i,name:a[0],role:a[1],grp:a[2]}));
+
+
+const TEAMS=["All","Product","Research","Design","Engineering","Marketing","Business & Operations"];
+const I=d=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON={
+ "Product":I('<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>'),
+ "Research":I('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+ "Design":I('<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/>'),
+ "Engineering":I('<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>'),
+ "Marketing":I('<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>'),
+ "Business & Operations":I('<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>')};
+const TC={"Product":"#D43840","Research":"#5470C4","Design":"#EC6D1C","Engineering":"#3F5E4A","Marketing":"#B7861A","Business & Operations":"#6B625C"};
+const SHORT={"Business & Operations":"Business"};
+const tag=t=>`<span class="tg" style="--c:${TC[t]}">${ICON[t]}${esc(SHORT[t]||t)}</span>`;
+const $=(id,x)=>x?null:document.getElementById(id);
+const CAL=I('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),CLOCK=I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),CLK=CLOCK,MAIL=I('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>');
+document.querySelectorAll(".wi").forEach((e,i)=>e.innerHTML=i?CLOCK:CAL);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const today=new Date();today.setHours(0,0,0,0);
+const dow=today.getDay();let add=(6-dow+7)%7;if(dow>=4)add+=7;
+const sat=new Date(today);sat.setDate(today.getDate()+add);
+const wed=new Date(sat);wed.setDate(sat.getDate()-3);
+const fmtS=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+$("satLabel").textContent=fmtS(sat);
+$("deadline").textContent="Book by "+fmtS(wed);
+$("satLabel").textContent="Sat "+sat.getDate()+" "+sat.toLocaleDateString("en-GB",{month:"short"});
+
+const h12=h=>{const p=h>=12?"pm":"am";const x=h%12||12;return x+p};
+const parseH=t=>{const m=/(\d{1,2})\s*(am|pm)/i.exec(t);if(!m)return null;let h=+m[1]%12;if(m[2].toLowerCase()==="pm")h+=12;return h};
+// "12pm - 2pm, 4pm - 6pm" -> [12,13,16,17]
+const hours=s=>{const out=[];(s||"").split(",").forEach(r=>{const [a,b]=r.split("-").map(parseH);if(a!=null&&b!=null)for(let h=a;h<b;h++)out.push(h)});return out};
+// photo: add a small square image URL per mentor (from the sheet later); initials show until then
+M.forEach(m=>{m.hours=hours(m.slot);m.photo=m.photo||""});
+
+let team=store.get("elm-team-filter","All");if(!TEAMS.includes(team))team="All";
+let q="",cur=null,hour=null;
+const API="https://script.google.com/macros/s/AKfycbxfv7r24SdcsYz588y0wAgf_OwD15tRRUm1ODBB68nKsvDb63qWL8-kNvowGe8KNpqV/exec"; // Elm booking script on the Elm workspace account
+const taken=new Set(); // "yyyy-mm-dd|Mentor name@hour"
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const isTaken=(d,m,h)=>taken.has(iso(d)+"|"+m.name+"@"+h);
+
+$("chips").innerHTML=TEAMS.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${t===team}" ${t!=="All"?`style="--c:${TC[t]}"`:""}>${t==="All"?"":ICON[t]}${esc(SHORT[t]||t)}</button>`).join("");
+
+const STOP=["and","for","with","the","a","in","on","to","my","i","need","help","want","how"];
+function render(){
+  const words=norm(q).split(/[^\p{L}\p{N}]+/u).filter(w=>w&&!STOP.includes(w));
+  const list=M.map((m,i)=>({m,i,s:score(m,words)})).filter(({m,s})=>s&&(team==="All"||m.teams.includes(team)))
+    .sort((a,b)=>(b.s-a.s)||(b.m.hours.length-a.m.hours.length));
+  $("count").textContent=list.length===M.length?`${M.length} mentors`:`${list.length} of ${M.length} mentors`;
+  $("shown").textContent=`Showing ${list.length} of ${M.length}`;
+  $("clr").hidden=!q;
+  if(!list.length){
+    $("list").innerHTML=`<li class="empty"><b>No one matches yet</b>Try a broader word, like "design" or "marketing".<br><button type="button" id="reset">Show all mentors</button></li>`;
+    return;
+  }
+  $("list").innerHTML=list.map(({m,i})=>{
+    const free=m.hours.length?`${h12(m.hours[0])}–${h12(m.hours[m.hours.length-1]+1)}`:"Time TBC";
+    return `<li class="row"><button type="button" class="rb" data-i="${i}" aria-label="Book ${esc(m.name)}">
+      <span class="ph" aria-hidden="true">${m.photo?`<img src="${esc(m.photo)}" alt="" loading="lazy" width="44" height="44">`:esc(m.name.split(/\s+/).map(w=>w[0]).slice(0,2).join(""))}</span>
+      <span class="c1">${m.lead?`<span class="lead">${esc(m.lead)}</span>`:""}<span class="nm">${esc(m.name)}</span><span class="rl">${esc(m.role)}</span></span>
+      <span class="bf">${esc(m.best)}</span>
+      <span class="tm">${m.teams.map(tag).join("")}</span>
+      <span class="av${m.hours.length?"":" no"}">${m.hours.length?CLK:""}${free}</span><span class="side"><svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.5 1.5 6 6-6 6"/></svg></span>
+    </button></li>`}).join("");
+}
+
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea|select/i.test(document.activeElement.tagName)&&!dlg.open){e.preventDefault();setTab(false);$("q").focus()}});
+$("q").addEventListener("input",e=>{q=e.target.value;render()});
+$("clr").addEventListener("click",()=>{q="";$("q").value="";$("q").focus();render()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;team=b.dataset.t;store.set("elm-team-filter",team);
+  [...$("chips").children].forEach(c=>c.setAttribute("aria-pressed",c===b));render()});
+/* Tabs and Saturday view */
+function setTab(cal){$("tMentors").setAttribute("aria-selected",!cal);$("tCal").setAttribute("aria-selected",cal);
+  $("vMentors").hidden=cal;$("vCal").hidden=!cal;$("findBar").hidden=cal;store.set("elm-tab",cal?"cal":"m");if(cal)renderCal()}
+$("tMentors").addEventListener("click",()=>setTab(false));
+$("tCal").addEventListener("click",()=>setTab(true));
+// Bookable Saturdays: this one and the next three
+const SATS=[0,1,2,3].map(k=>{const d=new Date(sat);d.setDate(sat.getDate()+7*k);return d});
+let dayIx=0;
+const initials=n=>esc(n.split(/\s+/).map(w=>w[0]).slice(0,2).join(""));
+const avatar=m=>m.photo?`<img src="${esc(m.photo)}" alt="" width="32" height="32">`:initials(m.name);
+const H0=10,H1=20,ROW=64;
+function renderCal(){
+  const d=SATS[dayIx];
+  $("cDay").textContent=d.getDate();$("cMon").textContent=d.toLocaleDateString("en-GB",{month:"long"});
+  $("cPrev").disabled=dayIx===0;$("cNext").disabled=dayIx===SATS.length-1;
+  const cols=M.map((m,i)=>({m,i})).filter(({m})=>m.hours.length);
+  const n=Math.max(cols.length,1);
+  const g=$("cal");
+  g.style.gridTemplateColumns=`56px repeat(${n},minmax(128px,1fr))`;
+  g.style.gridTemplateRows=`auto repeat(${H1-H0},${ROW}px)`;
+  let h=`<div class="cg-corner"></div>`;
+  h+=cols.length?cols.map(({m})=>`<div class="cg-h" role="columnheader"><span class="ph" aria-hidden="true">${avatar(m)}</span>${esc(m.name.split(" ")[0])}</div>`).join(""):`<div class="cg-h"></div>`;
+  const key=(i,hr)=>SATS[dayIx].toDateString()+"|"+i+"@"+hr;
+  for(let hr=H0;hr<H1;hr++){
+    h+=`<div class="cg-t"${hr===H0?' style="transform:translateY(4px)"':""}>${h12(hr)}</div>`;
+    if(!cols.length){h+=`<div class="cg-c"></div>`;continue}
+    h+=cols.map(({m,i})=>{
+      if(!m.hours.includes(hr))return `<div class="cg-c"></div>`;
+      const b=isTaken(SATS[dayIx],m,hr);
+      return `<div class="cg-c">${b?`<div class="ev booked"><b>Booked</b><span>${h12(hr)}–${h12(hr+1)}</span></div>`:`<button type="button" class="ev free" data-i="${i}" data-h="${hr}" aria-label="Book ${esc(m.name)} at ${h12(hr)}"><b>Free</b><span>${h12(hr)}–${h12(hr+1)}</span></button>`}</div>`}).join("");
+  }
+  g.innerHTML=h+(cols.length?"":`<div class="calempty">No mentor times set for this Saturday yet</div>`);
+  const set=cols.length;
+  $("calNote").textContent=set?`${set} of ${M.length} mentors have set a time. Tap a free block to book it.`:"";
+}
+$("cPrev").addEventListener("click",()=>{if(dayIx>0){dayIx--;renderCal()}});
+$("cNext").addEventListener("click",()=>{if(dayIx<SATS.length-1){dayIx++;renderCal()}});
+$("cal").addEventListener("click",e=>{const b=e.target.closest(".ev.free");if(!b)return;openSheet(+b.dataset.i,b,+b.dataset.h,SATS[dayIx])});
+$("list").addEventListener("click",e=>{
+  if(e.target.id==="reset"){q="";$("q").value="";team="All";[...$("chips").children].forEach(c=>c.setAttribute("aria-pressed",c.dataset.t==="All"));render();return}
+  const b=e.target.closest(".rb");if(b)openSheet(+b.dataset.i,b)});
+
+/* Who's joining */
+const picked=new Set();
+function renderP(){
+  const w=norm($("pSearch").value).split(/\s+/).filter(Boolean);
+  const list=P.filter(p=>w.every(x=>norm(p.name+" "+p.role+" "+p.grp).includes(x)));
+  const groups=[...new Set(list.map(p=>p.grp))];
+  $("plist").innerHTML=groups.map(g=>`<div class="pg">${esc(g)}</div>`+list.filter(p=>p.grp===g).map(p=>`<label class="p"><input type="checkbox" data-p="${p.id}" ${picked.has(p.id)?"checked":""}>${esc(p.name)}<small>${esc(p.role)}</small></label>`).join("")).join("")||`<div class="pg">No one matches.</div>`;
+  $("pCount").textContent=picked.size?`Who's joining (${picked.size})`:"Who's joining";
+  $("pClear").hidden=!picked.size;
+}
+$("plist").addEventListener("change",e=>{const c=e.target.closest("input[data-p]");if(!c)return;c.checked?picked.add(+c.dataset.p):picked.delete(+c.dataset.p);renderP()});
+$("pSearch").addEventListener("input",renderP);
+$("pClear").addEventListener("click",()=>{picked.clear();renderP()});
+
+/* Sheet */
+const dlg=$("dlg");let opener=null;
+TEAMS.slice(1).forEach(t=>$("fTeam").insertAdjacentHTML("beforeend",`<option>${esc(t)}</option>`));
+$("fAcct").value=store.get("elm-team-acct","");
+if(API){$("go").textContent="Book session";}
+$("fTeam").value=store.get("elm-team-name","");
+
+function renderSlots(){
+  const m=M[cur];
+  if(!m.hours.length){$("slots").innerHTML=`<button type="button" class="slot" aria-pressed="true">Agree a time</button>`;
+    $("slotHint").textContent="This mentor hasn't set a Saturday time yet. The invite goes out as a request, and you agree the hour together.";return}
+  $("slots").innerHTML=m.hours.map(h=>{const t=isTaken(day,M[cur],h);return `<button type="button" class="slot" data-h="${h}" aria-pressed="${h===hour}" ${t?"disabled":""}>${h12(h)}–${h12(h+1)}${t?'<span class="sr"> taken</span>':""}</button>`}).join("");
+  $("slotHint").textContent=hour==null?"Pick one hour.":"";
+}
+$("slots").addEventListener("click",e=>{const b=e.target.closest("button[data-h]");if(!b)return;hour=+b.dataset.h;renderSlots();check()});
+
+let day=sat;
+function openSheet(i,btn,h,d){
+  day=d||sat;
+  cur=i;opener=btn;const m=M[i];hour=h!=null?h:(m.hours.length===1?m.hours[0]:null);
+  $("dPh").innerHTML=m.photo?`<img src="${esc(m.photo)}" alt="" width="44" height="44">`:esc(m.name.split(/\s+/).map(w=>w[0]).slice(0,2).join(""));
+  $("dT").textContent="Book "+m.name;
+  $("dS").textContent=m.ar+". "+day.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+", up to 1 hour";
+  $("dWho").innerHTML=`${esc(m.role)}${m.exp?`, ${esc(m.exp)}`:""}<br><em>Best for: ${esc(m.best)}</em>`;
+  renderSlots();renderP();["eAcct","eTeam","eTopic"].forEach(id=>$(id).hidden=true);
+  dlg.querySelector(".body:not(#doneBox)").hidden=false;dlg.querySelector(".foot").hidden=false;$("doneBox").hidden=true;
+  dlg.showModal();$("dT").focus();dlg.querySelector(".body:not(#doneBox)").scrollTop=0;check();
+}
+const closeSheet=()=>{dlg.close();};
+dlg.addEventListener("close",()=>{opener&&opener.focus()});
+$("dX").addEventListener("click",closeSheet);
+dlg.addEventListener("click",e=>{if(e.target===dlg)closeSheet()});
+
+const PERSONAL=/@(gmail|googlemail|hotmail|outlook|live|yahoo|icloud|me)\./i;
+function acctErr(v){if(!v)return"Add your team's Sufra email.";if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return"That email doesn't look right.";if(PERSONAL.test(v))return"Use your team's Sufra email, not a personal one.";return""}
+function check(){const ok=(!M[cur].hours.length||hour!=null)&&M[cur].bookable!==false;$("go").disabled=!ok;$("goNote").style.color="";$("goNote").textContent=M[cur].bookable===false?"This mentor can't be booked yet. Their email is coming soon.":!ok?"Pick an hour first.":API?"The invite goes out to everyone right away.":"Opens a filled invite. Press Save there to send it."}
+$("fAcct").addEventListener("blur",()=>{const m=acctErr($("fAcct").value.trim());$("eAcct").textContent=m;$("eAcct").hidden=!m;$("fAcct").setAttribute("aria-invalid",!!m)});
+["fAcct","fTeam","fTopic"].forEach(id=>$(id).addEventListener("input",()=>{const e=$(id).nextElementSibling;if(e&&!e.hidden&&(id!=="fAcct"||!acctErr($(id).value.trim()))){e.hidden=true;$(id).removeAttribute("aria-invalid")}}));
+$("fAgenda").addEventListener("focus",e=>{if(!e.target.value)e.target.value="1. "});
+$("fAgenda").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const t=e.target,before=t.value.slice(0,t.selectionStart);const n=(before.match(/^\d+\./gm)||[]).length+1;e.preventDefault();t.setRangeText("\n"+n+". ",t.selectionStart,t.selectionEnd,"end")});
+
+$("frm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const acct=$("fAcct").value.trim(),tm=$("fTeam").value,topic=$("fTopic").value.trim();
+  const errs=[["eAcct",acctErr(acct),"fAcct"],["eTeam",tm?"":"Choose your team.","fTeam"],["eTopic",topic?"":"Add a topic.","fTopic"]];
+  let first=null;errs.forEach(([id,msg,f])=>{$(id).hidden=!msg;if(msg){$(id).textContent=msg;$(f).setAttribute("aria-invalid","true");first=first||f}});
+  if(first){$(first).focus();return}
+  store.set("elm-team-acct",acct);store.set("elm-team-name",tm);
+  const m=M[cur],joining=[...picked].map(i=>P[i]);
+  const ymd=`${day.getFullYear()}${pad(day.getMonth()+1)}${pad(day.getDate())}`;
+  let dates;
+  if(hour!=null)dates=`${ymd}T${pad(hour)}0000/${ymd}T${pad(hour+1)}0000`;
+  else{const n=new Date(day);n.setDate(day.getDate()+1);dates=`${ymd}/${n.getFullYear()}${pad(n.getMonth()+1)}${pad(n.getDate())}`}
+  const agenda=$("fAgenda").value.trim().replace(/^\d+\.\s*$/,"");
+  const details=[joining.length?`Joining: ${joining.map(p=>p.name).join(", ")}`:"",
+    `What we need help with:\n${$("fNeed").value.trim()||"-"}`,
+    `Agenda:\n${agenda||"-"}`,
+    $("fLinks").value.trim()?`Links:\n${$("fLinks").value.trim()}`:"",
+    hour==null?"Time: to agree with the mentor.":""].filter(Boolean).join("\n\n");
+  if(API){
+    const go=$("go");go.disabled=true;go.textContent="Booking…";
+    fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({mentor:m.name,date:iso(day),hour,account:acct,team:tm,topic,need:$("fNeed").value.trim(),agenda,links:$("fLinks").value.trim(),joining:joining.map(p=>p.name)})})
+      .then(r=>r.json()).then(d=>{
+        if(!d.ok)throw new Error(d.error||"Booking didn't go through.");
+        if(hour!=null)taken.add(iso(day)+"|"+m.name+"@"+hour);
+        $("doneBox").innerHTML=`<div class="done"><div class="ok">${I('<path d="M20 6 9 17l-5-5"/>')}</div><h3>Booked</h3><p>${esc(m.name)}, ${day.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}${hour!=null?", "+h12(hour)+"–"+h12(hour+1):""}.<br>Invites sent to ${esc(m.name.split(" ")[0])}, your team email${joining.length?` and ${joining.length} ${joining.length===1?"person":"people"}`:""}.</p></div>`;
+        dlg.querySelector(".body:not(#doneBox)").hidden=true;dlg.querySelector(".foot").hidden=true;$("doneBox").hidden=false;go.disabled=false;go.textContent="Book session";render();renderCal();loadMine();
+      }).catch(err=>{go.disabled=false;go.textContent="Book session";$("goNote").textContent=err.message;$("goNote").style.color="var(--red)"});
+    return;
+  }
+  const guests=joining.length?"":"";
+  const url="https://calendar.google.com/calendar/render?action=TEMPLATE"+
+    "&text="+encodeURIComponent(`Elm | ${tm} | ${m.name} | ${topic}`)+
+    "&dates="+dates+"&ctz=Asia/Amman"+
+    (guests?"&add="+encodeURIComponent(guests):"")+
+    "&details="+encodeURIComponent(details)+
+    "&authuser="+encodeURIComponent(acct);
+  const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
+});
+
+const SRCH=I('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),SEND=I('<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'),NOTE=I('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>');
+[["ic1",SRCH],["ic2",CLOCK],["ic3",NOTE],["ic4",SEND],["ir1",CAL],["ir2",CLOCK],["ir3",CLOCK],["ir4",MAIL]].forEach(([id,ic])=>$(id).innerHTML=ic);
+async function load(){
+  if(!API)return;
+  try{
+    const r=await fetch(API,{cache:"no-store"});const d=await r.json();if(!d.ok)throw 0;
+    M=d.mentors;P=d.students.map((s,i)=>({id:i,...s}));
+    taken.clear();d.booked.forEach(b=>taken.add(b.date+"|"+b.mentor+"@"+b.hour));
+    render();if(!$("vCal").hidden)renderCal();loadMine();
+  }catch(e){$("count").textContent="Couldn't refresh mentors. Showing the last saved list."}
+}
+async function loadMine(){
+  const acct=store.get("elm-team-acct","");const box=$("mine");
+  if(!API||!acct||acctErr(acct)){box.hidden=true;return}
+  try{const d=await (await fetch(API+"?action=mine&account="+encodeURIComponent(acct),{cache:"no-store"})).json();
+    if(!d.ok||!d.sessions.length){box.hidden=true;return}
+    box.hidden=false;
+    $("mineList").innerHTML=d.sessions.map(x=>{const dt=new Date(x.date+"T12:00:00");
+      return `<li><span class="md"><small>${dt.toLocaleDateString("en-GB",{month:"short"})}</small><b>${dt.getDate()}</b></span><span><b>${esc(x.mentor)}</b><br><span>${x.hour==null?"Time to agree":h12(x.hour)+"–"+h12(x.hour+1)}, ${esc(x.topic)}</span></span></li>`}).join("");
+  }catch(e){box.hidden=true}
+}
+render();
+if(store.get("elm-tab","m")==="cal")setTab(true);
+load();
+}
+</script>
+</body>
+</html>
